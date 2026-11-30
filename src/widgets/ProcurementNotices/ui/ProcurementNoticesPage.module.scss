@@ -99,79 +99,6 @@
     }
 }
 
-.registry {
-    display: flex;
-    align-items: center;
-    gap: 18px;
-    margin-top: 40px;
-    padding: 22px 26px;
-    border: 1px solid var(--brand-100);
-    border-radius: var(--r-lg);
-    background: var(--brand-50);
-    color: var(--ink);
-    text-decoration: none;
-    transition: box-shadow var(--t-base) var(--ease), transform var(--t-base) var(--ease);
-
-    @media (hover: hover) and (pointer: fine) {
-        &:hover {
-            box-shadow: var(--sh-2);
-            transform: translateY(-2px);
-        }
-
-        &:hover .registryLink svg {
-            transform: translateX(3px);
-        }
-    }
-
-    &:focus-visible {
-        outline: none;
-        box-shadow: var(--ring);
-    }
-}
-
-.registryIcon {
-    width: 48px;
-    height: 48px;
-    flex-shrink: 0;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: var(--r-md);
-    background: var(--surface);
-    color: var(--brand);
-}
-
-.registryText {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    flex: 1;
-    min-width: 0;
-
-    strong {
-        font-size: var(--h4);
-        font-weight: 700;
-    }
-
-    span {
-        font-size: 15px;
-        color: var(--muted);
-    }
-}
-
-.registryLink {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    flex-shrink: 0;
-    font-weight: 600;
-    color: var(--brand);
-
-    svg {
-        transition: transform var(--t-fast) var(--ease);
-    }
-}
-
 @media (max-width: 600px) {
     .filters {
         flex-wrap: nowrap;
@@ -188,14 +115,5 @@
     .filter {
         flex-shrink: 0;
         min-height: 44px;
-    }
-
-    .registry {
-        flex-wrap: wrap;
-        padding: 18px 16px;
-    }
-
-    .registryLink {
-        width: 100%;
     }
 }

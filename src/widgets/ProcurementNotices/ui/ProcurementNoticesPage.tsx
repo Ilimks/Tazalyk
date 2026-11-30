@@ -1,5 +1,5 @@
 import { getTranslations } from 'next-intl/server';
-import { ArrowRight, ClipboardList, Megaphone } from 'lucide-react';
+import { Megaphone } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
 import { PageHeader } from '@/shared/ui/PageHeader';
 import { Pagination } from '@/shared/ui/Pagination';
@@ -85,20 +85,6 @@ export const ProcurementNoticesPage = async ({ filter, page }: ProcurementNotice
                             />
                         </>
                     )}
-
-                    <Link href="/procurement/registry" className={styles.registry}>
-                        <span className={styles.registryIcon} aria-hidden>
-                            <ClipboardList size={24} />
-                        </span>
-                        <span className={styles.registryText}>
-                            <strong>{t('registryTitle')}</strong>
-                            <span>{t('registryText')}</span>
-                        </span>
-                        <span className={styles.registryLink}>
-                            {t('registryLink')}
-                            <ArrowRight size={18} aria-hidden />
-                        </span>
-                    </Link>
                 </div>
             </section>
 
