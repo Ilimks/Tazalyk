@@ -99,14 +99,18 @@ const SINGLE_ENDPOINTS = {
 const DYNAMIC_PAGES = {
     'procurement/[id]': {
         path: String(SMOKE_NOTICE.id),
-        title: (messages) => `${SMOKE_NOTICE.title} | ${messages.Metadata.siteName}`,
+        section: 'procurement',
+        heading: () => SMOKE_NOTICE.title,
     },
     'news/[id]': {
         path: SMOKE_NEWS.id,
-        title: (messages, locale) =>
-            `${(locale === 'ky' && SMOKE_NEWS.title_ky) || SMOKE_NEWS.title_ru} | ${messages.Metadata.siteName}`,
+        section: 'news',
+        heading: (locale) => (locale === 'ky' && SMOKE_NEWS.title_ky) || SMOKE_NEWS.title_ru,
     },
 };
+
+const DESCRIPTION_LIMIT = 160;
+const SHARE_CARD = 'summary_large_image';
 
 class SmokeError extends Error {}
 
@@ -386,11 +390,25 @@ const routeKey = (route) =>
         .map((segment, index) => (index ? segment.charAt(0).toUpperCase() + segment.slice(1) : segment))
         .join('');
 
-const pageTitle = (route, messages, locale) => {
+const META_FIELDS = ['title', 'description', 'keywords'];
+
+const pageMeta = (route, messages, locale) => {
     const metadata = messages[locale].Metadata;
-    if (route === '') return metadata.title;
-    const title = (metadata.pages?.[routeKey(route)] ?? metadata.pages?.[route.split('/')[0]])?.title;
-    return title ? `${title} | ${metadata.siteName}` : null;
+    const spec = DYNAMIC_PAGES[route];
+    const key = spec ? spec.section : route === '' ? '' : metadata.pages?.[routeKey(route)] ? routeKey(route) : route.split('/')[0];
+    const source = key === '' ? metadata : metadata.pages?.[key];
+    const place = key === '' ? 'Metadata' : `Metadata.pages.${key}`;
+    const missing = META_FIELDS.filter((field) => typeof source?.[field] !== 'string' || !source[field].trim());
+    if (missing.length) return { missing: missing.map((field) => `${place}.${field}`) };
+
+    const heading = spec ? spec.heading(locale) : key === '' ? null : source.title;
+    const title = heading ? `${heading} | ${metadata.siteName}` : source.title;
+    return {
+        title,
+        shareTitle: spec ? heading : title,
+        description: spec ? null : source.description,
+        keywords: source.keywords,
+    };
 };
 
 const planChecks = ({ locales, defaultLocale }, messages) => {
@@ -408,12 +426,12 @@ const planChecks = ({ locales, defaultLocale }, messages) => {
         }
         const pathname = dynamic ? route.replace(/\[[^\]]+\]/, spec.path) : route;
         for (const locale of locales) {
-            const title = dynamic ? spec.title(messages[locale], locale) : pageTitle(route, messages, locale);
-            if (!title) {
-                problems.push(`страница «/${route}»: нет заголовка Metadata.pages.${route.split('/')[0]}.title в ${locale}.json`);
+            const meta = pageMeta(route, messages, locale);
+            if (meta.missing) {
+                problems.push(`страница «/${route}»: нет ${meta.missing.join(', ')} в ${locale}.json`);
                 continue;
             }
-            pages.push({ path: `/${locale}${pathname ? `/${pathname}` : ''}`, locale, status: 200, title });
+            pages.push({ path: `/${locale}${pathname ? `/${pathname}` : ''}`, locale, status: 200, title: meta.title, meta });
         }
     }
 
@@ -459,6 +477,55 @@ const renderErrorDigests = (html) => {
 };
 
 const quote = (text) => `«${text}»`;
+
+const metaValues = (markup, attribute, name) =>
+    [...markup.matchAll(/<meta\b[^>]*>/gi)]
+        .map(([tag]) => tag)
+        .filter((tag) => tag.includes(`${attribute}="${name}"`))
+        .map((tag) => normalizeText(tag.match(/\bcontent="([^"]*)"/)?.[1] ?? ''));
+
+const templatePattern = (template) =>
+    new RegExp(
+        `^${normalizeText(template)
+            .split(/\{\w+\}/)
+            .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+            .join('[^{}]+?')}$`
+    );
+
+const inspectMeta = (markup, meta) => {
+    const problems = [];
+    const expectOne = (label, values, expected) => {
+        if (values.length !== 1) {
+            problems.push(`${label}: найдено ${values.length}, ожидался один`);
+            return null;
+        }
+        if (expected !== undefined && values[0] !== normalizeText(expected)) {
+            problems.push(`${label} ${quote(values[0])}, ожидался ${quote(normalizeText(expected))}`);
+        }
+        return values[0];
+    };
+
+    const description = expectOne('description', metaValues(markup, 'name', 'description'));
+    if (description !== null) {
+        if (!description) problems.push('description пустой');
+        if (description.length > DESCRIPTION_LIMIT) {
+            problems.push(`description длиннее ${DESCRIPTION_LIMIT} знаков (${description.length}): ${quote(description)}`);
+        }
+        if (/[{}]/.test(description)) problems.push(`в description осталась подстановка: ${quote(description)}`);
+        if (meta.description && !templatePattern(meta.description).test(description)) {
+            problems.push(`description ${quote(description)} не совпадает с ${quote(normalizeText(meta.description))}`);
+        }
+    }
+    expectOne('keywords', metaValues(markup, 'name', 'keywords'), meta.keywords);
+    expectOne('og:title', metaValues(markup, 'property', 'og:title'), meta.shareTitle);
+    expectOne('twitter:title', metaValues(markup, 'name', 'twitter:title'), meta.shareTitle);
+    expectOne('twitter:card', metaValues(markup, 'name', 'twitter:card'), SHARE_CARD);
+    for (const [attribute, name] of [['property', 'og:image'], ['name', 'twitter:image']]) {
+        const images = metaValues(markup, attribute, name);
+        if (!images.length || images.some((image) => !image)) problems.push(`нет картинки ${name}`);
+    }
+    return problems;
+};
 
 const inspectResponse = (response, check, messages) => {
     const { status, headers, body } = response;
@@ -508,6 +575,7 @@ const inspectResponse = (response, check, messages) => {
     if (titles.length !== 1 || titles[0] !== expectedTitle) {
         problems.push(`<title> ${titles.length ? titles.map(quote).join(', ') : 'не найден'}, ожидался ${quote(expectedTitle)}`);
     }
+    problems.push(...inspectMeta(markup, check.meta));
     const digests = renderErrorDigests(body);
     if (digests.length) problems.push(`часть страницы упала при серверном рендере, digest: ${digests.join(', ')}`);
     return { problems, notes };

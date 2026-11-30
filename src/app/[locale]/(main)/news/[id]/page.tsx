@@ -12,7 +12,9 @@ import {
 } from "@/entities/news";
 import { ApiError } from "@/shared/api";
 import { SITE_URL } from "@/shared/config/site";
+import { truncateText } from "@/shared/lib/utils";
 import { JsonLd } from "@/shared/ui/JsonLd";
+import { buildPageMetadata } from "@/app/_shell/pageMetadata";
 
 interface NewsDetailProps {
   params: Promise<{
@@ -39,9 +41,6 @@ const getRelatedNews = async (id: string) => {
   }
 };
 
-const truncate = (text: string, max: number) =>
-  text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text;
-
 export async function generateMetadata({ params }: NewsDetailProps): Promise<Metadata> {
   const { id, locale } = await params;
   const news = await getNews(id);
@@ -49,22 +48,16 @@ export async function generateMetadata({ params }: NewsDetailProps): Promise<Met
 
   const t = await getTranslations({ locale, namespace: "Metadata" });
   const title = getNewsTitle(news, locale);
-  const description = truncate(getNewsDescription(news, locale) || title, 160);
 
-  return {
+  return buildPageMetadata({
+    locale,
+    path: `/news/${id}`,
     title: `${title} | ${t("siteName")}`,
-    description,
-    openGraph: {
-      title,
-      description,
-      type: "article",
-      url: `${SITE_URL}/${locale}/news/${id}`,
-      siteName: t("siteName"),
-      locale: locale === "ky" ? "ky_KG" : "ru_RU",
-      publishedTime: news.date || news.created_at,
-      images: news.image ? [{ url: news.image }] : undefined,
-    },
-  };
+    shareTitle: title,
+    description: getNewsDescription(news, locale) || title,
+    keywords: t("pages.news.keywords"),
+    article: { publishedTime: news.date || news.created_at, image: news.image },
+  });
 }
 
 export default async function NewsDetailPage({ params }: NewsDetailProps) {
@@ -80,7 +73,7 @@ export default async function NewsDetailPage({ params }: NewsDetailProps) {
     "@context": "https://schema.org",
     "@type": "NewsArticle",
     headline: title,
-    description: truncate(getNewsDescription(news, locale) || title, 300),
+    description: truncateText(getNewsDescription(news, locale) || title, 300),
     datePublished: news.date || news.created_at,
     dateModified: news.created_at || news.date,
     inLanguage: locale,

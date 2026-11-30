@@ -17,18 +17,28 @@ import { HtmlLang } from "./HtmlLang";
 export async function SiteShell({ locale, children }: { locale: Locale; children: ReactNode }) {
   const t = await getTranslations({ locale, namespace: "Metadata" });
   const winter = await getWinterEnabled();
+  const name = t("siteName");
+  const contactPoint = (telephone: string) => ({
+    "@type": "ContactPoint",
+    telephone,
+    contactType: "customer service",
+    areaServed: "KG",
+    availableLanguage: ["ru", "ky"],
+  });
   const organization = {
     "@context": "https://schema.org",
     "@type": "GovernmentOrganization",
     "@id": `${SITE_URL}/#organization`,
-    name: t("siteName"),
-    alternateName: "Тазалык",
+    name,
+    alternateName: ORGANIZATION.names.filter((other) => other !== name),
     description: t("description"),
     url: `${SITE_URL}/${locale}`,
     logo: `${SITE_URL}/assets/icon-512.png`,
     image: `${SITE_URL}${OG_IMAGE}`,
+    foundingDate: ORGANIZATION.foundingDate,
     email: ORGANIZATION.email,
     telephone: ORGANIZATION.phone,
+    contactPoint: [contactPoint(ORGANIZATION.callCenter), contactPoint(ORGANIZATION.phone)],
     address: {
       "@type": "PostalAddress",
       streetAddress: ORGANIZATION.street[locale],

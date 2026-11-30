@@ -2,10 +2,11 @@ import type { MetadataRoute } from 'next';
 import { SITE_URL } from '@/shared/config/site';
 import { newsApi, type News } from '@/entities/news';
 import { procurementNoticesApi, type ProcurementNotice } from '@/entities/procurement-notice';
+import { routing } from '@/i18n/routing';
+import { languageAlternates } from '@/app/_shell/pageMetadata';
 
 export const revalidate = 3600;
 
-const LOCALES = ['ru', 'ky'] as const;
 const NEWS_PAGE_SIZE = 20;
 const MAX_NEWS_PAGES = 100;
 
@@ -29,10 +30,6 @@ const STATIC_ROUTES = [
   '/tariffs',
   '/vacancies',
 ];
-
-const languageAlternates = (path: string) => ({
-  languages: Object.fromEntries(LOCALES.map((locale) => [locale, `${SITE_URL}/${locale}${path}`])),
-});
 
 const fetchAllNews = async (): Promise<News[]> => {
   const all: News[] = [];
@@ -68,7 +65,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ? new Date(Math.max(...news.map((item) => newsDate(item).getTime())))
     : undefined;
 
-  const staticEntries = LOCALES.flatMap((locale) =>
+  const staticEntries = routing.locales.flatMap((locale) =>
     STATIC_ROUTES.map((route) => ({
       url: `${SITE_URL}/${locale}${route}`,
       lastModified: route === '' || route === '/news' ? latestNewsDate : undefined,
@@ -79,27 +76,27 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
             ? ('weekly' as const)
             : ('monthly' as const),
       priority: route === '' ? 1 : 0.8,
-      alternates: languageAlternates(route),
+      alternates: { languages: languageAlternates(route) },
     }))
   );
 
-  const newsEntries = LOCALES.flatMap((locale) =>
+  const newsEntries = routing.locales.flatMap((locale) =>
     news.map((item) => ({
       url: `${SITE_URL}/${locale}/news/${item.id}`,
       lastModified: newsDate(item),
       changeFrequency: 'yearly' as const,
       priority: 0.6,
-      alternates: languageAlternates(`/news/${item.id}`),
+      alternates: { languages: languageAlternates(`/news/${item.id}`) },
     }))
   );
 
-  const noticeEntries = LOCALES.flatMap((locale) =>
+  const noticeEntries = routing.locales.flatMap((locale) =>
     notices.map((notice) => ({
       url: `${SITE_URL}/${locale}/procurement/${notice.id}`,
       lastModified: new Date(notice.updated_at),
       changeFrequency: 'weekly' as const,
       priority: 0.6,
-      alternates: languageAlternates(`/procurement/${notice.id}`),
+      alternates: { languages: languageAlternates(`/procurement/${notice.id}`) },
     }))
   );
 

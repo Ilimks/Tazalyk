@@ -1,3 +1,18 @@
+export const TARIFF_TOTALS = {
+    population: 42.23,
+    pensioners: 23.18,
+    legal: 411.54,
+} as const;
+
+export const formatTariffTotals = (locale: string) => {
+    const format = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return {
+        population: format.format(TARIFF_TOTALS.population),
+        pensioners: format.format(TARIFF_TOTALS.pensioners),
+        legal: format.format(TARIFF_TOTALS.legal),
+    };
+};
+
 export const getTariffs = (t: (key: string) => string) => [
     {
         id: 1,
@@ -9,7 +24,7 @@ export const getTariffs = (t: (key: string) => string) => [
             { label: `${t('TariffsNsp')} 3%`, amount: 1.23 },
         ],
         totalLabel: t('TariffsIndividualCardTotal'),
-        total: 42.23,
+        total: TARIFF_TOTALS.population,
         note: t('TariffsIndividualCardPeople'),
     },
     {
@@ -22,7 +37,7 @@ export const getTariffs = (t: (key: string) => string) => [
             { label: `${t('TariffsNsp')} 3%`, amount: 0.68 },
         ],
         totalLabel: t('TariffsIndividualCardTotal'),
-        total: 23.18,
+        total: TARIFF_TOTALS.pensioners,
         note: t('TariffsIndividualCardPreferential'),
     },
     {
@@ -36,7 +51,7 @@ export const getTariffs = (t: (key: string) => string) => [
             { label: `${t('TariffsNsp')} 2%`, amount: 7.22 },
         ],
         totalLabel: t('TariffsIndLegalCardTotal'),
-        total: 411.54,
+        total: TARIFF_TOTALS.legal,
         note: t('TariffsIndLegalCardWaste'),
     },
 ];

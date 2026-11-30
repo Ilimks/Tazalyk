@@ -6,7 +6,7 @@ import { BreadcrumbsWidget } from "@/widgets/BreadcrumbsWidget";
 import { NoticeDetail } from "@/widgets/ProcurementNotices/ui";
 import { procurementNoticesApi } from "@/entities/procurement-notice";
 import { ApiError, getServerFetchOptions } from "@/shared/api";
-import { SITE_URL } from "@/shared/config/site";
+import { buildPageMetadata } from "@/app/_shell/pageMetadata";
 
 interface NoticePageProps {
     params: Promise<{ id: string; locale: string }>;
@@ -22,32 +22,22 @@ const getNotice = cache(async (id: string) => {
     }
 });
 
-const truncate = (text: string, max: number) =>
-    text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text;
-
 export async function generateMetadata({ params }: NoticePageProps): Promise<Metadata> {
     const { id, locale } = await params;
     const notice = await getNotice(id);
     if (!notice) notFound();
 
     const t = await getTranslations({ locale, namespace: "Metadata" });
-    const title = `${notice.title} | ${t("siteName")}`;
-    const description = truncate(notice.description.replace(/\s+/g, " ").trim(), 160);
 
-    return {
-        title,
-        description,
-        openGraph: {
-            title: notice.title,
-            description,
-            type: "article",
-            url: `${SITE_URL}/${locale}/procurement/${notice.id}`,
-            siteName: t("siteName"),
-            locale: locale === "ky" ? "ky_KG" : "ru_RU",
-            publishedTime: notice.published_at ?? undefined,
-        },
-        twitter: { title: notice.title, description },
-    };
+    return buildPageMetadata({
+        locale,
+        path: `/procurement/${notice.id}`,
+        title: `${notice.title} | ${t("siteName")}`,
+        shareTitle: notice.title,
+        description: notice.description || notice.title,
+        keywords: t("pages.procurement.keywords"),
+        article: { publishedTime: notice.published_at ?? undefined },
+    });
 }
 
 export default async function NoticePage({ params }: NoticePageProps) {

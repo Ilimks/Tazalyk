@@ -3,6 +3,16 @@ export const OG_IMAGE = '/assets/og-image.jpg';
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://mptazalyk.kg').replace(/\/$/, '');
 
 export const ORGANIZATION = {
+    names: [
+        'МП «Тазалык»',
+        '«Тазалык» МИ',
+        'Тазалык',
+        'Тазалык Бишкек',
+        'Муниципальное предприятие «Тазалык»',
+        '«Тазалык» муниципалдык ишканасы',
+    ],
+    foundingDate: '2008',
+    callCenter: '1400',
     phone: '+996312345102',
     email: 'tazalyk@bishkek.gov.kg',
     city: { ru: 'Бишкек', ky: 'Бишкек' },

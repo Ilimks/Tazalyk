@@ -3,11 +3,6 @@ import { useTranslations } from 'next-intl';
 export const useContactData = () => {
   const t = useTranslations("Contacts");
 
-  const additionalInfo = {
-    title: t('ContactsDataTitle'),
-    text: t('ContactsDataDescription')
-  };
-
   const contactItems = [
     {
       id: 1,
@@ -45,7 +40,6 @@ export const useContactData = () => {
   ];
 
   return {
-    additionalInfo,
     contactItems,
   };
 };
