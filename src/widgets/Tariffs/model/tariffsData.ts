@@ -51,3 +51,24 @@ export const getAdditionalInfo = (t: (key: string) => string) => ({
         t('TariffsNoteCardText5'),
     ]
 });
+
+export const getDocuments = (t: (key: string) => string) => [
+    {
+        id: 'reissue',
+        title: t('TariffsDocsReissueTitle'),
+        items: [
+            t('TariffsDocsReissue1'),
+            t('TariffsDocsReissue2'),
+            t('TariffsDocsReissue3'),
+            t('TariffsDocsReissue4'),
+        ],
+    },
+    {
+        id: 'benefits',
+        title: t('TariffsDocsBenefitsTitle'),
+        items: [
+            t('TariffsDocsBenefits1'),
+            t('TariffsDocsBenefits2'),
+        ],
+    },
+];

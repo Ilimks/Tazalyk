@@ -4,9 +4,17 @@
 }
 
 .sectionTitle {
-  margin-bottom: 28px;
+  margin-bottom: 16px;
   font-size: var(--h2);
   font-weight: 700;
+}
+
+.lead {
+  max-width: 880px;
+  margin-bottom: 28px;
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--muted);
 }
 
 .grid {

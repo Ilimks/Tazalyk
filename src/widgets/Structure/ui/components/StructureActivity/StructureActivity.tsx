@@ -43,6 +43,7 @@ export const StructureActivity: React.FC = () => {
         <section className={styles.structureActivity}>
             <div className="container">
                 <h2 className={styles.sectionTitle}>{t('activity.title')}</h2>
+                <p className={styles.lead}>{t('activity.description')}</p>
                 <div className={styles.grid}>
                     {activities.map(({ icon: Icon, title, description }, index) => (
                         <div key={index} data-reveal suppressHydrationWarning className={styles.card}>
