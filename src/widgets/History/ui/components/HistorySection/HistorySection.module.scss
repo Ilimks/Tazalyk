@@ -1,4 +1,8 @@
 .section {
+  --dot: 18px;
+  --rail: 2px;
+  --years-line: 28px;
+
   position: relative;
   display: grid;
   grid-template-columns: 150px minmax(0, 1fr) 480px;
@@ -8,10 +12,10 @@
   &::before {
     content: '';
     position: absolute;
-    top: 14px;
-    bottom: -14px;
-    left: 5px;
-    width: 2px;
+    top: calc(var(--years-line) / 2);
+    bottom: calc(var(--years-line) / -2);
+    left: calc((var(--dot) - var(--rail)) / 2);
+    width: var(--rail);
     background: var(--line-strong);
   }
 
@@ -26,16 +30,17 @@
   color: var(--brand);
   font-size: 18px;
   font-weight: 700;
-  line-height: 28px;
+  line-height: var(--years-line);
   white-space: nowrap;
 
   &::before {
     content: '';
     position: absolute;
-    top: 8px;
+    top: calc((var(--years-line) - var(--dot)) / 2);
     left: 0;
-    width: 12px;
-    height: 12px;
+    box-sizing: border-box;
+    width: var(--dot);
+    height: var(--dot);
     border: 3px solid var(--bg);
     border-radius: 50%;
     background: var(--green);

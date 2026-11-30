@@ -15,6 +15,6 @@ export const ORGANIZATION = {
 
 export const COMPANY_FACTS = {
     years: 18,
-    vehicles: 500,
+    vehicles: 400,
     employees: 2000,
 } as const;
