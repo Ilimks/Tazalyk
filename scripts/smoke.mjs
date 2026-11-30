@@ -49,6 +49,30 @@ const SMOKE_NEWS = {
     updated_at: '2026-11-20T09:00:00+06:00',
 };
 
+const SMOKE_NOTICE = {
+    id: 7,
+    title: 'Проверочная закупка проблесковых маячков',
+    kind: 'commercial',
+    category: 'goods',
+    deadline: '2031-03-01T10:00:00+06:00',
+    description: 'Маячки оранжевые.\n- 12 штук\n- гарантия 1 год',
+    submission: 'email',
+    contacts: 'zakupki@example.kg',
+    attachments: [{ name: 'ТЗ.pdf', url: '/media/procurement/smoke.pdf', size: 20480 }],
+    status: 'published',
+    state: 'accepting',
+    published_at: '2026-11-30T10:00:00+06:00',
+    cancelled_at: null,
+    cancel_reason: '',
+    previous: null,
+    republished_as: null,
+    stages: [],
+    created_at: '2026-11-30T10:00:00+06:00',
+    updated_at: '2026-11-30T10:00:00+06:00',
+};
+const MISSING_NOTICE_ID = '999999';
+const BROKEN_NOTICE_ID = 'not-a-number';
+
 const EMPTY_PAGE = { count: 0, next: null, previous: null, results: [] };
 
 const LIST_ENDPOINTS = new Set([
@@ -62,6 +86,10 @@ const LIST_ENDPOINTS = new Set([
     '/shop/products/',
 ]);
 
+const ONE_ITEM_LISTS = {
+    '/procurement-notices/': SMOKE_NOTICE,
+};
+
 const SINGLE_ENDPOINTS = {
     '/site-settings/': (data) => data.siteSettings,
     '/shop/products/filters/': (data) => data.productFilters,
@@ -69,6 +97,10 @@ const SINGLE_ENDPOINTS = {
 };
 
 const DYNAMIC_PAGES = {
+    'procurement/[id]': {
+        path: String(SMOKE_NOTICE.id),
+        title: (messages) => `${SMOKE_NOTICE.title} | ${messages.Metadata.siteName}`,
+    },
     'news/[id]': {
         path: SMOKE_NEWS.id,
         title: (messages, locale) =>
@@ -105,11 +137,24 @@ const answerApi = (method, url, data) => {
     if (!url.pathname.startsWith(`${API_PREFIX}/`)) return reply(404, { detail: 'Not found.' }, false);
 
     const endpoint = url.pathname.slice(API_PREFIX.length).replace(/\/?$/, '/');
+    if (ONE_ITEM_LISTS[endpoint]) {
+        const page = url.searchParams.get('page') || '1';
+        return page === '1'
+            ? reply(200, { count: 1, next: null, previous: null, results: [ONE_ITEM_LISTS[endpoint]] })
+            : reply(404, { detail: 'Invalid page.' });
+    }
     if (LIST_ENDPOINTS.has(endpoint)) {
         const page = url.searchParams.get('page') || '1';
         return page === '1' ? reply(200, EMPTY_PAGE) : reply(404, { detail: 'Invalid page.' });
     }
     if (SINGLE_ENDPOINTS[endpoint]) return reply(200, SINGLE_ENDPOINTS[endpoint](data));
+
+    const noticeId = endpoint.match(/^\/procurement-notices\/([^/]+)\/$/)?.[1];
+    if (noticeId) {
+        return noticeId === String(SMOKE_NOTICE.id)
+            ? reply(200, SMOKE_NOTICE)
+            : reply(404, { detail: 'No ProcurementNotice matches the given query.' });
+    }
 
     const newsId = endpoint.match(/^\/news\/([^/]+)\/$/)?.[1];
     if (newsId) {
@@ -335,10 +380,16 @@ const findPageRoutes = (dir, segments = []) =>
         return /^page\.[jt]sx?$/.test(entry.name) ? [toRoute(segments)] : [];
     });
 
+const routeKey = (route) =>
+    route
+        .split('/')
+        .map((segment, index) => (index ? segment.charAt(0).toUpperCase() + segment.slice(1) : segment))
+        .join('');
+
 const pageTitle = (route, messages, locale) => {
     const metadata = messages[locale].Metadata;
     if (route === '') return metadata.title;
-    const title = metadata.pages?.[route.split('/')[0]]?.title;
+    const title = (metadata.pages?.[routeKey(route)] ?? metadata.pages?.[route.split('/')[0]])?.title;
     return title ? `${title} | ${metadata.siteName}` : null;
 };
 
@@ -371,6 +422,8 @@ const planChecks = ({ locales, defaultLocale }, messages) => {
             { path: `/${locale}/${MISSING_PAGE}`, locale, status: 404 },
             { path: `/${locale}/news/${MISSING_NEWS_ID}`, locale, status: 404 },
             { path: `/${locale}/news/${BROKEN_NEWS_ID}`, locale, status: 404 },
+            { path: `/${locale}/procurement/${MISSING_NOTICE_ID}`, locale, status: 404 },
+            { path: `/${locale}/procurement/${BROKEN_NOTICE_ID}`, locale, status: 404 },
         ]),
         { path: '/', redirect: `/${defaultLocale}` },
     ];

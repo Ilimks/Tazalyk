@@ -4,10 +4,23 @@ import { routing } from './i18n/routing';
 const isDev = process.env.NODE_ENV === 'development';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || '';
-const NEWS_PATH = /^\/(?:ru|ky)\/news\/([^/]+)\/?$/;
-const NEWS_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const NEWS_CHECK_TIMEOUT_MS = 3000;
+const DETAIL_CHECK_TIMEOUT_MS = 3000;
 const MISSING_PATH = '/_missing';
+
+const DETAIL_PAGES = [
+  {
+    path: /^\/(?:ru|ky)\/news\/([^/]+)\/?$/,
+    id: /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
+    staticPages: new Set<string>(),
+    api: (id: string) => `/news/${id}/`,
+  },
+  {
+    path: /^\/(?:ru|ky)\/procurement\/([^/]+)\/?$/,
+    id: /^\d{1,9}$/,
+    staticPages: new Set(['registry']),
+    api: (id: string) => `/procurement-notices/${id}/`,
+  },
+];
 
 const API_ORIGIN = (() => {
   try {
@@ -35,19 +48,22 @@ const buildCsp = (nonce: string) =>
     "manifest-src 'self'",
   ].join('; ');
 
-async function newsIsMissing(pathname: string) {
-  const id = NEWS_PATH.exec(pathname)?.[1];
-  if (!id) return false;
-  if (!NEWS_ID.test(id)) return true;
-  try {
-    const response = await fetch(`${API_URL}/news/${id}/`, {
-      method: 'HEAD',
-      signal: AbortSignal.timeout(NEWS_CHECK_TIMEOUT_MS),
-    });
-    return response.status === 404;
-  } catch {
-    return false;
+async function detailIsMissing(pathname: string) {
+  for (const page of DETAIL_PAGES) {
+    const id = page.path.exec(pathname)?.[1];
+    if (!id || page.staticPages.has(id)) continue;
+    if (!page.id.test(id)) return true;
+    try {
+      const response = await fetch(`${API_URL}${page.api(id)}`, {
+        method: 'HEAD',
+        signal: AbortSignal.timeout(DETAIL_CHECK_TIMEOUT_MS),
+      });
+      return response.status === 404;
+    } catch {
+      return false;
+    }
   }
+  return false;
 }
 
 export async function middleware(request: NextRequest) {
@@ -75,7 +91,7 @@ export async function middleware(request: NextRequest) {
   requestHeaders.set('x-nonce', nonce);
   requestHeaders.set('Content-Security-Policy', csp);
 
-  const response = (await newsIsMissing(pathname))
+  const response = (await detailIsMissing(pathname))
     ? NextResponse.rewrite(new URL(`/${locale}${MISSING_PATH}`, request.url), { request: { headers: requestHeaders } })
     : NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set('Content-Security-Policy', csp);

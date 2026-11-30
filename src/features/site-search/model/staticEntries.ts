@@ -36,8 +36,8 @@ export const STATIC_ENTRIES: SearchEntry[] = [
     { id: '26', type: 'page', url: '/contacts', title: 'Социальные сети', titleKy: 'Социалдык тармактар' },
     { id: '27', type: 'page', url: '/contacts', title: 'Карта', titleKy: 'Карта' },
 
-    { id: '28', type: 'page', url: '/procurement', title: 'Закупки', titleKy: 'Сатып алуулар' },
-    { id: '29', type: 'page', url: '/procurement', title: 'Таблица закупок', titleKy: 'Сатып алуулар таблицасы' },
+    { id: '28', type: 'page', url: '/procurement', title: 'Объявления о закупках', titleKy: 'Сатып алуулар жөнүндө жарыялар' },
+    { id: '29', type: 'page', url: '/procurement/registry', title: 'Реестр закупок', titleKy: 'Сатып алуулардын реестри' },
 
     { id: '30', type: 'page', url: '/legislation', title: 'Законодательство КР', titleKy: 'КР мыйзамдары' },
 

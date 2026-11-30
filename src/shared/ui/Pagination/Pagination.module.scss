@@ -65,10 +65,16 @@
         }
     }
 
-    &:disabled {
+    &:disabled,
+    &.disabled {
         opacity: 0.5;
         cursor: not-allowed;
     }
+}
+
+.paginationItem,
+.paginationArrow {
+    text-decoration: none;
 }
 
 .paginationDots {

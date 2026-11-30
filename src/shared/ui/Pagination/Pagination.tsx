@@ -1,20 +1,32 @@
 import { useTranslations } from 'next-intl';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { Link } from '@/i18n/navigation';
 import styles from './Pagination.module.scss';
 
 interface PaginationProps {
     currentPage: number;
     totalPages: number;
-    onPageChange: (page: number) => void;
+    onPageChange?: (page: number) => void;
+    hrefFor?: (page: number) => string;
     itemsPerPage?: number;
     totalItems?: number;
     currentItemsCount?: number;
+}
+
+interface ControlProps {
+    page: number;
+    className: string;
+    label: string;
+    current?: boolean;
+    disabled?: boolean;
+    children: React.ReactNode;
 }
 
 export const Pagination: React.FC<PaginationProps> = ({
     currentPage,
     totalPages,
     onPageChange,
+    hrefFor,
     totalItems,
     currentItemsCount,
 }) => {
@@ -37,63 +49,90 @@ export const Pagination: React.FC<PaginationProps> = ({
         pages.push(i);
     }
 
+    const Control = ({ page, className, label, current = false, disabled = false, children }: ControlProps) => {
+        if (hrefFor) {
+            if (disabled) {
+                return (
+                    <span className={`${className} ${styles.disabled}`} aria-label={label} aria-disabled="true">
+                        {children}
+                    </span>
+                );
+            }
+            return (
+                <Link
+                    href={hrefFor(page)}
+                    className={className}
+                    aria-label={label}
+                    aria-current={current ? 'page' : undefined}
+                    scroll
+                >
+                    {children}
+                </Link>
+            );
+        }
+        return (
+            <button
+                type="button"
+                className={className}
+                onClick={() => onPageChange?.(page)}
+                disabled={disabled}
+                aria-label={label}
+                aria-current={current ? 'page' : undefined}
+            >
+                {children}
+            </button>
+        );
+    };
+
     return (
         <div className={styles.pagination}>
-            <button
+            <Control
+                page={currentPage - 1}
                 className={styles.paginationArrow}
-                onClick={() => onPageChange(currentPage - 1)}
+                label={t('previous')}
                 disabled={currentPage === 1}
-                aria-label={t('previous')}
             >
                 <ChevronLeft size={20} aria-hidden />
-            </button>
+            </Control>
 
             {startPage > 1 && (
                 <>
-                    <button 
-                        className={styles.paginationItem} 
-                        onClick={() => onPageChange(1)}
-                        aria-label={t('first')}
-                    >
+                    <Control page={1} className={styles.paginationItem} label={t('first')}>
                         1
-                    </button>
+                    </Control>
                     {startPage > 2 && <span className={styles.paginationDots}>...</span>}
                 </>
             )}
 
-            {pages.map(page => (
-                <button
+            {pages.map((page) => (
+                <Control
                     key={page}
+                    page={page}
                     className={`${styles.paginationItem} ${currentPage === page ? styles.active : ''}`}
-                    onClick={() => onPageChange(page)}
-                    aria-label={t('page', { page })}
-                    aria-current={currentPage === page ? 'page' : undefined}
+                    label={t('page', { page })}
+                    current={currentPage === page}
                 >
                     {page}
-                </button>
+                </Control>
             ))}
 
             {endPage < totalPages && (
                 <>
                     {endPage < totalPages - 1 && <span className={styles.paginationDots}>...</span>}
-                    <button 
-                        className={styles.paginationItem} 
-                        onClick={() => onPageChange(totalPages)}
-                        aria-label={t('last')}
-                    >
+                    <Control page={totalPages} className={styles.paginationItem} label={t('last')}>
                         {totalPages}
-                    </button>
+                    </Control>
                 </>
             )}
 
-            <button
+            <Control
+                page={currentPage + 1}
                 className={styles.paginationArrow}
-                onClick={() => onPageChange(currentPage + 1)}
+                label={t('next')}
                 disabled={currentPage === totalPages}
-                aria-label={t('next')}
             >
                 <ChevronRight size={20} aria-hidden />
-            </button>
+            </Control>
 
             {totalItems !== undefined && currentItemsCount !== undefined && (
                 <div className={styles.paginationInfo}>

@@ -1,0 +1,103 @@
+.files {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.file {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    background: var(--surface);
+    color: var(--ink);
+    text-decoration: none;
+    transition: border-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+    touch-action: manipulation;
+
+    @media (hover: hover) and (pointer: fine) {
+        &:hover {
+            border-color: var(--brand-100);
+            box-shadow: var(--sh-2);
+            transform: translateY(-1px);
+        }
+    }
+
+    &:active {
+        transform: scale(0.99);
+    }
+
+    &:focus-visible {
+        outline: none;
+        box-shadow: var(--ring);
+    }
+}
+
+.icon {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--r-sm);
+    background: var(--brand-50);
+    color: var(--brand);
+}
+
+.pdf {
+    background: var(--danger-50);
+    color: var(--danger-text);
+}
+
+.doc {
+    background: var(--brand-50);
+    color: var(--brand-light);
+}
+
+.xls {
+    background: var(--green-50);
+    color: var(--green-text);
+}
+
+.text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+    min-width: 0;
+}
+
+.name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.meta {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.action {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--brand);
+}
+
+@media (max-width: 600px) {
+    .actionLabel {
+        display: none;
+    }
+}

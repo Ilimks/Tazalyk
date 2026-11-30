@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { SITE_URL } from '@/shared/config/site';
 import { newsApi, type News } from '@/entities/news';
+import { procurementNoticesApi, type ProcurementNotice } from '@/entities/procurement-notice';
 
 export const revalidate = 3600;
 
@@ -21,6 +22,7 @@ const STATIC_ROUTES = [
   '/media',
   '/news',
   '/procurement',
+  '/procurement/registry',
   '/services',
   '/shop',
   '/structure',
@@ -51,8 +53,17 @@ const fetchAllNews = async (): Promise<News[]> => {
 
 const newsDate = (news: News) => new Date(news.date || news.created_at);
 
+const fetchNotices = async (): Promise<ProcurementNotice[]> => {
+  try {
+    return await procurementNoticesApi.getAll({ next: { revalidate }, signal: AbortSignal.timeout(10000) });
+  } catch (error) {
+    console.error('Sitemap: failed to load procurement notices', error);
+    return [];
+  }
+};
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const news = await fetchAllNews();
+  const [news, notices] = await Promise.all([fetchAllNews(), fetchNotices()]);
   const latestNewsDate = news.length
     ? new Date(Math.max(...news.map((item) => newsDate(item).getTime())))
     : undefined;
@@ -82,5 +93,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }))
   );
 
-  return [...staticEntries, ...newsEntries];
+  const noticeEntries = LOCALES.flatMap((locale) =>
+    notices.map((notice) => ({
+      url: `${SITE_URL}/${locale}/procurement/${notice.id}`,
+      lastModified: new Date(notice.updated_at),
+      changeFrequency: 'weekly' as const,
+      priority: 0.6,
+      alternates: languageAlternates(`/procurement/${notice.id}`),
+    }))
+  );
+
+  return [...staticEntries, ...newsEntries, ...noticeEntries];
 }

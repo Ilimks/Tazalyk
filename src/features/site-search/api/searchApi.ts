@@ -16,8 +16,10 @@ const hitUrl = (item: ApiSearchItem): string => {
             return '/acts';
         case 'legislation':
             return '/legislation';
+        case 'procurement_notice':
+            return `/procurement/${encodeURIComponent(item.id)}`;
         case 'procurement':
-            return '/procurement';
+            return '/procurement/registry';
     }
 };
 

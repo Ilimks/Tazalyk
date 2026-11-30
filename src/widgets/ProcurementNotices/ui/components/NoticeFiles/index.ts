@@ -1,0 +1,1 @@
+export { NoticeFiles } from './NoticeFiles';

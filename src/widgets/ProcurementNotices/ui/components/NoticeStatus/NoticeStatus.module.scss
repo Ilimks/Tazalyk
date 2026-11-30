@@ -1,0 +1,44 @@
+.status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 12px 4px 10px;
+    border-radius: var(--r-full);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
+
+    &::before {
+        content: '';
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: currentColor;
+    }
+}
+
+.open {
+    background: var(--green-50);
+    color: var(--green-text);
+}
+
+.waiting {
+    background: var(--warn-50);
+    color: var(--warn-text);
+}
+
+.done {
+    background: var(--brand-50);
+    color: var(--brand);
+}
+
+.closed {
+    background: var(--bg);
+    color: var(--muted);
+}
+
+.cancelled {
+    background: var(--danger-50);
+    color: var(--danger-text);
+}

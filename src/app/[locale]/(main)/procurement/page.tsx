@@ -1,11 +1,18 @@
 import { BreadcrumbsWidget } from "@/widgets/BreadcrumbsWidget";
-import { Procurements } from "@/widgets/Procurement/ui";
+import { ProcurementNoticesPage } from "@/widgets/ProcurementNotices/ui";
+import { toFilter, toPage } from "@/widgets/ProcurementNotices/model/filters";
 
-export default function Procurement() {
+interface ProcurementPageProps {
+    searchParams: Promise<{ state?: string; page?: string }>;
+}
+
+export default async function Procurement({ searchParams }: ProcurementPageProps) {
+    const { state, page } = await searchParams;
+
     return (
         <main>
             <BreadcrumbsWidget />
-            <Procurements/>
+            <ProcurementNoticesPage filter={toFilter(state)} page={toPage(page)} />
         </main>
     );
 }

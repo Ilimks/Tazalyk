@@ -8,6 +8,7 @@ const ROUTE_KEYS: Record<string, string> = {
     news: 'news',
     media: 'media',
     procurement: 'procurement',
+    registry: 'procurementRegistry',
     services: 'services',
     contacts: 'contact',
     about: 'about',

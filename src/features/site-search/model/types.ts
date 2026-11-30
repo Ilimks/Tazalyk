@@ -6,6 +6,7 @@ export type SearchHitType =
     | 'vacancy'
     | 'local_act'
     | 'legislation'
+    | 'procurement_notice'
     | 'procurement';
 
 export const SEARCH_HIT_TYPES: readonly SearchHitType[] = [
@@ -16,6 +17,7 @@ export const SEARCH_HIT_TYPES: readonly SearchHitType[] = [
     'vacancy',
     'local_act',
     'legislation',
+    'procurement_notice',
     'procurement',
 ];
 

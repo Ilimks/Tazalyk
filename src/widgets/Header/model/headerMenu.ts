@@ -32,7 +32,11 @@ export const useHeaderMenu = () => {
       ],
     },
     {
-      title: t('procurement'), href: "/procurement", dropdown: null
+      title: t('procurement'),
+      dropdown: [
+        { label: t('procurementNotices'), href: "/procurement" },
+        { label: t('procurementRegistry'), href: "/procurement/registry" }
+      ],
     },
     { title: t('shop'), href: "/shop", dropdown: null },
     {

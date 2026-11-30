@@ -140,10 +140,27 @@ export const MobileMenu = ({ isOpen, onClose }: Props) => {
             </div>
           </li>
 
-          <li className={styles.menuItem}>
-            <Link href="/procurement" onClick={onClose} className={styles.menuLink}>
-              <span>{t('procurement')}</span>
-            </Link>
+          <li className={`${styles.menuItem} ${styles.hasSubmenu}`}>
+            <button
+              type="button"
+              className={styles.submenuTrigger}
+              aria-expanded={openSubmenu === "procurement"}
+              aria-controls="mobile-menu-procurement"
+              onClick={() => toggleSubmenu("procurement")}
+            >
+              <span className={styles.triggerText}>{t('procurement')}</span>
+              <ChevronDown size={16} className={`${styles.arrow} ${openSubmenu === "procurement" ? styles.rotated : ""}`} aria-hidden />
+            </button>
+            <div id="mobile-menu-procurement" className={`${styles.submenu} ${openSubmenu === "procurement" ? styles.submenuOpen : ""}`}>
+              <ul className={styles.submenuList}>
+                <li className={styles.submenuItem}>
+                  <Link href="/procurement" onClick={onClose} className={styles.submenuLink}>{t('procurementNotices')}</Link>
+                </li>
+                <li className={styles.submenuItem}>
+                  <Link href="/procurement/registry" onClick={onClose} className={styles.submenuLink}>{t('procurementRegistry')}</Link>
+                </li>
+              </ul>
+            </div>
           </li>
 
           <li className={styles.menuItem}>
