@@ -2,8 +2,7 @@
 import React, { useState, useRef } from 'react';
 import { useTranslations } from 'next-intl';
 import ReCAPTCHA from 'react-google-recaptcha';
-import { CalendarClock, Check, Headset, Phone } from 'lucide-react';
-import { Link } from '@/i18n/navigation';
+import { Check } from 'lucide-react';
 import {
     FormInput,
     FormTextarea,
@@ -13,6 +12,7 @@ import {
 } from '@/shared/ui/Forms';
 import styles from './ComplaintForm.module.scss';
 import { ButtonComplaint } from '@/shared/ui/Buttons/ButtonComplaint';
+import { ComplaintsLayout } from '../ComplaintsLayout';
 
 interface Attachment {
     name: string;
@@ -25,8 +25,6 @@ const MAX_ATTACHMENTS = 5;
 
 export const ComplaintForm: React.FC = () => {
     const t = useTranslations("Complaints");
-    const tMain = useTranslations('Main');
-    const tEmployee = useTranslations('Employee');
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isSuccess, setIsSuccess] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -209,167 +207,146 @@ export const ComplaintForm: React.FC = () => {
     }
 
     return (
-        <section className={styles.complaintfForm}>
-            <div className={`container ${styles.layout}`}>
-                <form className={styles.form} onSubmit={handleSubmit}>
+        <ComplaintsLayout>
+            <form className={styles.form} onSubmit={handleSubmit}>
+                
+                <div className={styles.section}>
+                    <h3>{t('form.applicantInfo')}</h3>
                     
-                    <div className={styles.section}>
-                        <h3>{t('form.applicantInfo')}</h3>
-                        
-                        <div className={styles.row}>
-                            <FormInput
-                                label={t('form.fullName')}
-                                name="full_name"
-                                value={formData.full_name}
-                                onChange={handleChange}
-                                required
-                                placeholder={t('form.fullNamePlaceholder')}
-                            />
-                        </div>
-        
-                        <div className={styles.row}>
-                            <FormInput
-                                label={t('form.email')}
-                                name="email"
-                                type="email"
-                                value={formData.email}
-                                onChange={handleChange}
-                                required
-                                placeholder={t('form.emailPlaceholder')}
-                            />
-                            
-                            <FormInput
-                                label={t('form.phone')}
-                                name="phone"
-                                type="tel"
-                                value={formData.phone}
-                                onChange={handleChange}
-                                required
-                                placeholder={t('form.phonePlaceholder')}
-                            />
-                        </div>
-                    </div>
-        
-                    <div className={styles.section}>
-                        <h3>{t('form.complaintContent')}</h3>
-                        
-                        <FormSelect
-                            label={t('form.complaintType')}
-                            name="complaint_type"
-                            value={formData.complaint_type}
-                            onChange={handleChange}
-                            options={complaintTypes}
-                            required
-                        />
-        
+                    <div className={styles.row}>
                         <FormInput
-                            label={t('form.subject')}
-                            name="subject"
-                            value={formData.subject}
+                            label={t('form.fullName')}
+                            name="full_name"
+                            value={formData.full_name}
                             onChange={handleChange}
                             required
-                            placeholder={t('form.subjectPlaceholder')}
+                            placeholder={t('form.fullNamePlaceholder')}
                         />
-        
-                        <FormTextarea
-                            label={t('form.description')}
-                            name="description"
-                            value={formData.description}
-                            onChange={handleChange}
-                            required
-                            rows={6}
-                            placeholder={t('form.descriptionPlaceholder')}
-                        />
-        
-                        <div className={styles.row}>
-                            <FormInput
-                                label={t('form.incidentDate')}
-                                name="incident_date"
-                                type="date"
-                                value={formData.incident_date}
-                                onChange={handleChange}
-                            />
-                            
-                            <FormInput
-                                label={t('form.incidentLocation')}
-                                name="incident_location"
-                                value={formData.incident_location}
-                                onChange={handleChange}
-                                placeholder={t('form.incidentLocationPlaceholder')}
-                            />
-                        </div>
                     </div>
-        
-                    <div className={styles.section}>
-                        <h3>{t('form.documents')}</h3>
+    
+                    <div className={styles.row}>
+                        <FormInput
+                            label={t('form.email')}
+                            name="email"
+                            type="email"
+                            value={formData.email}
+                            onChange={handleChange}
+                            required
+                            placeholder={t('form.emailPlaceholder')}
+                        />
                         
-                        <FormFileUpload
-                            label={t('form.attachFiles')}
-                            onChange={handleFileChange}
-                            onRemove={removeAttachment}
-                            attachments={formData.attachments}
-                            hint={t('form.fileHint')}
-                        />
-                    </div>
-        
-                    <div className={styles.section}>
-                        <FormCheckbox
-                            label={t('form.consent')}
-                            name="consent"
-                            checked={formData.consent}
+                        <FormInput
+                            label={t('form.phone')}
+                            name="phone"
+                            type="tel"
+                            value={formData.phone}
                             onChange={handleChange}
                             required
+                            placeholder={t('form.phonePlaceholder')}
                         />
                     </div>
-
-                    <div className={styles.section}>
-                        <div className={styles.captcha}>
-                            <ReCAPTCHA
-                                ref={captchaRef}
-                                sitekey={process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY!}
-                                onChange={onCaptchaChange}
-                                onExpired={() => {
-                                    setCaptchaToken(null);
-                                    setError(t('form.captchaExpired'));
-                                }}
-                                onErrored={() => {
-                                    setCaptchaToken(null);
-                                    setError(t('form.captchaError'));
-                                }}
-                            />
-                        </div>
+                </div>
+    
+                <div className={styles.section}>
+                    <h3>{t('form.complaintContent')}</h3>
+                    
+                    <FormSelect
+                        label={t('form.complaintType')}
+                        name="complaint_type"
+                        value={formData.complaint_type}
+                        onChange={handleChange}
+                        options={complaintTypes}
+                        required
+                    />
+    
+                    <FormInput
+                        label={t('form.subject')}
+                        name="subject"
+                        value={formData.subject}
+                        onChange={handleChange}
+                        required
+                        placeholder={t('form.subjectPlaceholder')}
+                    />
+    
+                    <FormTextarea
+                        label={t('form.description')}
+                        name="description"
+                        value={formData.description}
+                        onChange={handleChange}
+                        required
+                        rows={6}
+                        placeholder={t('form.descriptionPlaceholder')}
+                    />
+    
+                    <div className={styles.row}>
+                        <FormInput
+                            label={t('form.incidentDate')}
+                            name="incident_date"
+                            type="date"
+                            value={formData.incident_date}
+                            onChange={handleChange}
+                        />
+                        
+                        <FormInput
+                            label={t('form.incidentLocation')}
+                            name="incident_location"
+                            value={formData.incident_location}
+                            onChange={handleChange}
+                            placeholder={t('form.incidentLocationPlaceholder')}
+                        />
                     </div>
+                </div>
+    
+                <div className={styles.section}>
+                    <h3>{t('form.documents')}</h3>
+                    
+                    <FormFileUpload
+                        label={t('form.attachFiles')}
+                        onChange={handleFileChange}
+                        onRemove={removeAttachment}
+                        attachments={formData.attachments}
+                        hint={t('form.fileHint')}
+                    />
+                </div>
+    
+                <div className={styles.section}>
+                    <FormCheckbox
+                        label={t('form.consent')}
+                        name="consent"
+                        checked={formData.consent}
+                        onChange={handleChange}
+                        required
+                    />
+                </div>
 
-                    {error && <div className={styles.error}>{error}</div>}
-        
-                    <ButtonComplaint
-                        type="submit" 
-                        isLoading={isSubmitting}
-                        disabled={isSubmitting}
-                    >
-                        {isSubmitting ? t('form.submitting') : t('form.submit')}
-                    </ButtonComplaint>
-                </form>
+                <div className={styles.section}>
+                    <div className={styles.captcha}>
+                        <ReCAPTCHA
+                            ref={captchaRef}
+                            sitekey={process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY!}
+                            onChange={onCaptchaChange}
+                            onExpired={() => {
+                                setCaptchaToken(null);
+                                setError(t('form.captchaExpired'));
+                            }}
+                            onErrored={() => {
+                                setCaptchaToken(null);
+                                setError(t('form.captchaError'));
+                            }}
+                        />
+                    </div>
+                </div>
 
-                <aside className={styles.aside}>
-                    <h3>{tMain('MainReceptionTitle')}</h3>
-                    <a className={styles.call} href="tel:1400">
-                        <Headset size={24} aria-hidden />
-                        <span>{tMain('MainReceptionCallCenter')}</span>
-                        <b>1400</b>
-                    </a>
-                    <a className={styles.call} href="tel:+996312345102">
-                        <Phone size={24} aria-hidden />
-                        <span>{tMain('MainReceptionCityNumber')}</span>
-                        <b>+996 (312) 34-51-02</b>
-                    </a>
-                    <p>{tMain('MainReceptionCall')}</p>
-                    <Link href="/employee" className={styles.asideLink}>
-                        <CalendarClock size={20} aria-hidden />
-                        {tEmployee('title')}
-                    </Link>
-                </aside>
-            </div>
-        </section>
+                {error && <div className={styles.error}>{error}</div>}
+    
+                <ButtonComplaint
+                    type="submit" 
+                    isLoading={isSubmitting}
+                    disabled={isSubmitting}
+                >
+                    {isSubmitting ? t('form.submitting') : t('form.submit')}
+                </ButtonComplaint>
+            </form>
+        </ComplaintsLayout>
     );
 };

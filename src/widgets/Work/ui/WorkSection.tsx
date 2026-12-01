@@ -11,8 +11,6 @@ export const WorkSection: React.FC = () => {
         { key: 'waste', title: tActivity('wasteRemoval'), text: tActivity('wasteRemovalDesc'), position: '50% 60%' },
         { key: 'streets', title: tActivity('sanitaryCleaning'), text: tActivity('sanitaryCleaningDesc'), position: '50% 55%' },
         { key: 'roads', title: tActivity('landscaping'), text: tActivity('landscapingDesc'), position: '50% 62%' },
-        { key: 'animals', title: tActivity('strayAnimals'), text: tActivity('strayAnimalsDesc'), position: '50% 34%' },
-        { key: 'demolition', title: tActivity('demolition'), text: tActivity('demolitionDesc'), position: '62% 40%' },
         { key: 'fountains', title: tActivity('fountains'), text: tActivity('fountainsDesc'), position: '50% 60%' },
     ];
 

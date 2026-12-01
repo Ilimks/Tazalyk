@@ -6,7 +6,7 @@ const BRANCHES = [
     { head: 'deputyPlanning', units: ['planningEconomic', 'developmentAnalysis', 'documentFlow', 'accounting'] },
     { head: 'deputyAbonent', units: ['abonentService', 'procurementDept', 'administrative', 'legal'] },
     { head: 'deputyProduction', units: ['sanitaryCleaningSite', 'solidWasteSite', 'alaTooSquare', 'vasilievskySite'] },
-    { head: 'mainEngineer', units: ['transport', 'landscapingRoads', 'demolitionDept', 'fountainsSite', 'strayAnimalsDept'] },
+    { head: 'mainEngineer', units: ['transport', 'landscapingRoads', 'fountainsSite'] },
 ] as const;
 
 const DIRECT = ['hr', 'security'] as const;

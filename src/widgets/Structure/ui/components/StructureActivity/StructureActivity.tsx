@@ -1,6 +1,6 @@
 'use client';
 import { useTranslations } from 'next-intl';
-import { Dog, Droplets, Hammer, Trash, Trees, Truck } from 'lucide-react';
+import { Droplets, Trash, Trees, Truck } from 'lucide-react';
 import styles from './StructureActivity.module.scss';
 
 export const StructureActivity: React.FC = () => {
@@ -21,16 +21,6 @@ export const StructureActivity: React.FC = () => {
             icon: Trees,
             title: t('activity.landscaping'),
             description: t('activity.landscapingDesc')
-        },
-        {
-            icon: Dog,
-            title: t('activity.strayAnimals'),
-            description: t('activity.strayAnimalsDesc')
-        },
-        {
-            icon: Hammer,
-            title: t('activity.demolition'),
-            description: t('activity.demolitionDesc')
         },
         {
             icon: Droplets,

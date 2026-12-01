@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import nodemailer from 'nodemailer';
+import { COMPLAINTS_FORM_OPEN } from '@/shared/config/site';
 
 interface SafeAttachment {
     filename: string;
@@ -175,6 +176,9 @@ const saveToAdmin = async (fields: ComplaintFields, attachments: SafeAttachment[
 };
 
 export async function POST(request: NextRequest) {
+    if (!COMPLAINTS_FORM_OPEN) {
+        return NextResponse.json({ success: false, code: 'paused' }, { status: 503 });
+    }
     try {
         const contentLength = Number(request.headers.get('content-length') || 0);
         if (!contentLength || contentLength > MAX_BODY_BYTES) {

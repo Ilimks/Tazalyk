@@ -1,0 +1,1 @@
+export { ComplaintsPaused } from './ComplaintsPaused';

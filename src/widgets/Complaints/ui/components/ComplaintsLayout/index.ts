@@ -1,0 +1,1 @@
+export { ComplaintsLayout } from './ComplaintsLayout';

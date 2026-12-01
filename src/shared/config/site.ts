@@ -23,6 +23,8 @@ export const ORGANIZATION = {
     ],
 } as const;
 
+export const COMPLAINTS_FORM_OPEN = false;
+
 export const COMPANY_FACTS = {
     years: 18,
     vehicles: 400,
