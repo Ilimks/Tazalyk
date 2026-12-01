@@ -4,7 +4,7 @@ import { Link } from '@/i18n/navigation';
 import { PlainText } from '@/shared/ui/PlainText';
 import { daysLeft, formatNoticeDateTime, type NoticeStageKind, type ProcurementNotice } from '@/entities/procurement-notice';
 import { NoticeStatus } from '../components/NoticeStatus';
-import { NoticeFiles } from '../components/NoticeFiles';
+import { FileList } from '@/shared/ui/FileList';
 import styles from './NoticeDetail.module.scss';
 
 const STAGE_ORDER: NoticeStageKind[] = ['protocol', 'results', 'contract', 'execution'];
@@ -18,6 +18,7 @@ export const NoticeDetail: React.FC<NoticeDetailProps> = ({ notice, now }) => {
     const t = useTranslations('ProcurementNotices');
     const accepting = notice.state === 'accepting';
     const cancelled = notice.state === 'cancelled';
+    const fileLabels = { downloadLabel: t('download'), units: { kb: t('units.kb'), mb: t('units.mb') } };
     const deadline = formatNoticeDateTime(notice.deadline);
     const left = daysLeft(notice.deadline, now);
     const stages = STAGE_ORDER.flatMap((kind) => notice.stages.filter((stage) => stage.kind === kind));
@@ -102,7 +103,7 @@ export const NoticeDetail: React.FC<NoticeDetailProps> = ({ notice, now }) => {
                                 <h2 id="notice-files" className={styles.blockTitle}>
                                     {t('filesTitle')}
                                 </h2>
-                                <NoticeFiles files={notice.attachments} />
+                                <FileList files={notice.attachments} {...fileLabels} />
                             </section>
                         )}
 
@@ -142,7 +143,7 @@ export const NoticeDetail: React.FC<NoticeDetailProps> = ({ notice, now }) => {
                                             <strong>{t(`stages.${stage.kind}`)}</strong>
                                             <span className={styles.stepDate}>{formatNoticeDateTime(stage.published_at)}</span>
                                             {stage.note && <PlainText text={stage.note} className={styles.stepNote} />}
-                                            <NoticeFiles files={stage.attachments} />
+                                            <FileList files={stage.attachments} {...fileLabels} />
                                         </div>
                                     </li>
                                 ))}

@@ -1,5 +1,5 @@
-.documents {
-  margin-bottom: 24px;
+.block {
+  margin-bottom: 40px;
 }
 
 .title {
@@ -14,7 +14,15 @@
   gap: 24px;
 }
 
+.wide {
+  grid-column: 1 / -1;
+}
+
 @media (max-width: 900px) {
+  .block {
+    margin-bottom: 32px;
+  }
+
   .grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;

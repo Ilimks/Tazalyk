@@ -8,9 +8,9 @@ export const STATIC_ENTRIES: SearchEntry[] = [
     { id: '4', type: 'page', url: '/directorate', title: 'Директор', titleKy: 'Директор' },
     { id: '5', type: 'page', url: '/directorate', title: 'Дирекция', titleKy: 'Дирекция' },
 
-    { id: '6', type: 'page', url: '/structure', title: 'Структура и деятельность', titleKy: 'Түзүм жана ишмердүүлүк' },
+    { id: '6', type: 'page', url: '/structure', title: 'Структура и деятельность', titleKy: 'Түзүмү жана иш-аракети' },
     { id: '7', type: 'page', url: '/structure', title: 'Организационная структура', titleKy: 'Уюштуруу түзүмү' },
-    { id: '8', type: 'page', url: '/structure', title: 'Деятельность предприятия', titleKy: 'Ишкананын ишмердүүлүгү' },
+    { id: '8', type: 'page', url: '/structure', title: 'Деятельность предприятия', titleKy: 'Ишкананын иш-аракети' },
     { id: '9', type: 'page', url: '/structure', title: 'Вывоз отходов', titleKy: 'Таштандыларды чыгаруу', role: 'item' },
     { id: '10', type: 'page', url: '/structure', title: 'Санитарная очистка', titleKy: 'Санитардык тазалоо', role: 'item' },
     { id: '11', type: 'page', url: '/structure', title: 'Фонтанные комплексы', titleKy: 'Фонтан комплекстери', role: 'item' },

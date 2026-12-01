@@ -1,10 +1,11 @@
 'use client'
-import { getAdditionalInfo } from '../model/tariffsData';
+import { getAdditionalInfo, getChangesBlock, getContractBlock, getPopulationDocumentsBlock } from '../model/tariffsData';
 import { useTranslations } from 'next-intl';
 import { PageHeader } from '@/shared/ui/PageHeader';
 import { InfoBox } from '@/shared/ui/InfoBox';
 import { TariffsSection } from './components/TariffsSection';
-import { TariffsDocuments } from './components/TariffsDocuments';
+import { TariffsBlock } from './components/TariffsBlock';
+import { TariffsForms } from './components/TariffsForms';
 import styles from './TariffsPage.module.scss';
 
 export const TariffsPage: React.FC = () => {
@@ -22,8 +23,6 @@ export const TariffsPage: React.FC = () => {
 
             <TariffsSection />
 
-            <TariffsDocuments />
-
             <section className={styles.note}>
                 <div className="container">
                     <InfoBox
@@ -32,6 +31,16 @@ export const TariffsPage: React.FC = () => {
                     />
                 </div>
             </section>
+
+            <TariffsBlock block={getContractBlock(t)} />
+
+            <TariffsBlock block={getChangesBlock(t)} />
+
+            <TariffsBlock block={getPopulationDocumentsBlock(t)} />
+
+            <div className={styles.last}>
+                <TariffsForms />
+            </div>
         </>
     )
 }

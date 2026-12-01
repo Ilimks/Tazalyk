@@ -23,9 +23,3 @@ export const formatNoticeDate = (iso: string) => dateFormat.format(new Date(iso)
 
 export const daysLeft = (deadline: string, now = Date.now()) =>
     Math.floor((new Date(deadline).getTime() - now) / DAY_MS);
-
-export const formatFileSize = (bytes: number, units: { kb: string; mb: string }) => {
-    if (!bytes) return '';
-    if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} ${units.kb}`;
-    return `${(bytes / (1024 * 1024)).toFixed(1).replace('.', ',')} ${units.mb}`;
-};

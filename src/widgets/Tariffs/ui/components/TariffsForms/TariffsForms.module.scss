@@ -1,0 +1,26 @@
+.forms {
+  margin-bottom: 40px;
+}
+
+.title {
+  margin: 16px 0 8px;
+  font-size: var(--h3);
+  font-weight: 700;
+}
+
+.lead {
+  margin-bottom: 20px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.list {
+  max-width: 760px;
+}
+
+@media (max-width: 900px) {
+  .forms {
+    margin-bottom: 32px;
+  }
+}

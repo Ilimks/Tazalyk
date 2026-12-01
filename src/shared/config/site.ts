@@ -16,7 +16,7 @@ export const ORGANIZATION = {
     phone: '+996312345102',
     email: 'tazalyk@bishkek.gov.kg',
     city: { ru: 'Бишкек', ky: 'Бишкек' },
-    street: { ru: 'ул. Ростовская, 19б', ky: 'Ростовская көч., 19б' },
+    street: { ru: 'ул. Ростовская, 19б', ky: 'Ростов көч., 19б' },
     social: [
         'https://www.facebook.com/share/18aptKGFMg/',
         'https://www.instagram.com/mp_tazalyk_bishkek',

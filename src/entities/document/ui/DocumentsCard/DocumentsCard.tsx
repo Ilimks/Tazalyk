@@ -1,6 +1,7 @@
 'use client';
 import { useTranslations } from 'next-intl';
 import { Calendar, Download, Eye, FileText, HardDrive } from 'lucide-react';
+import { formatFileSize } from '@/shared/lib/utils/format';
 import { Document } from '../../model/types';
 import styles from './DocumentsCard.module.scss';
 
@@ -26,12 +27,7 @@ export const DocumentsCard: React.FC<DocumentsCardProps> = ({
         });
     };
 
-    const formatFileSize = (bytes: number) => {
-        const number = (value: number, digits: number) =>
-            value.toLocaleString('ru-RU', { maximumFractionDigits: digits });
-        if (bytes < 1024 * 1024) return `${number(bytes / 1024, 0)} КБ`;
-        return `${number(bytes / 1024 / 1024, 1)} МБ`;
-    };
+    const units = { kb: t('units.kb'), mb: t('units.mb') };
 
     return (
         <div data-reveal suppressHydrationWarning className={styles.card}>
@@ -49,7 +45,7 @@ export const DocumentsCard: React.FC<DocumentsCardProps> = ({
                     </span>
                     <span className={styles.cardSize}>
                         <HardDrive size={14} aria-hidden />
-                        {formatFileSize(document.file_size)}
+                        {formatFileSize(document.file_size, units)}
                     </span>
                 </div>
                 
