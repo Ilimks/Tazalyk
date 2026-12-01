@@ -70,6 +70,30 @@ const SMOKE_NOTICE = {
     created_at: '2026-11-30T10:00:00+06:00',
     updated_at: '2026-11-30T10:00:00+06:00',
 };
+const SMOKE_CLEANING_MAP = {
+    districts: [
+        {
+            id: 'leninsky',
+            name: 'Ленинский',
+            name_ky: 'Ленин',
+            rings: [[[42.85, 74.5], [42.85, 74.6], [42.9, 74.6], [42.9, 74.5]]],
+        },
+    ],
+    items: [
+        {
+            id: 1,
+            kind: 'street',
+            name: 'проспект Чуй',
+            name_ky: 'Чүй проспекти',
+            district: 'leninsky',
+            status: 'in_progress',
+            note: 'Уборка ежедневно 6:00–9:00',
+            note_ky: '',
+            points: [[42.876, 74.56], [42.877, 74.59]],
+            updated_at: '2026-12-01T10:00:00+06:00',
+        },
+    ],
+};
 const MISSING_NOTICE_ID = '999999';
 const BROKEN_NOTICE_ID = 'not-a-number';
 
@@ -92,6 +116,7 @@ const ONE_ITEM_LISTS = {
 
 const SINGLE_ENDPOINTS = {
     '/site-settings/': (data) => data.siteSettings,
+    '/cleaning-map/': () => SMOKE_CLEANING_MAP,
     '/shop/products/filters/': (data) => data.productFilters,
     '/search/': () => ({ results: [] }),
 };

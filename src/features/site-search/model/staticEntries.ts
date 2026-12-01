@@ -16,10 +16,11 @@ export const STATIC_ENTRIES: SearchEntry[] = [
     { id: '11', type: 'page', url: '/structure', title: 'Фонтанные комплексы', titleKy: 'Фонтан комплекстери', role: 'item' },
     { id: '12', type: 'page', url: '/structure', title: 'Снос объектов', titleKy: 'Объекттерди бузуу', role: 'item' },
 
-    { id: '13', type: 'page', url: '/services', title: 'Зона обслуживания', titleKy: 'Тейлөө аймагы' },
-    { id: '14', type: 'page', url: '/services', title: 'Зона', titleKy: 'Аймак' },
-    { id: '15', type: 'page', url: '/services', title: 'Территория обслуживания', titleKy: 'Тейлөө территориясы' },
-    { id: '16', type: 'page', url: '/services', title: 'Территория', titleKy: 'Территория' },
+    { id: '13', type: 'page', url: '/services', title: 'Карта санитарной очистки', titleKy: 'Санитардык тазалоо картасы' },
+    { id: '14', type: 'page', url: '/services', title: 'Уборка улиц', titleKy: 'Көчөлөрдү тазалоо' },
+    { id: '15', type: 'page', url: '/services', title: 'Маршруты уборки', titleKy: 'Тазалоо каттамдары' },
+    { id: '16', type: 'page', url: '/services', title: 'Районы Бишкека', titleKy: 'Бишкектин райондору' },
+    { id: '92', type: 'page', url: '/services', title: 'Зона обслуживания', titleKy: 'Тейлөө аймагы' },
 
     { id: '17', type: 'page', url: '/vacancies', title: 'Вакансии', titleKy: 'Бош орундар' },
 
@@ -28,8 +29,10 @@ export const STATIC_ENTRIES: SearchEntry[] = [
     { id: '20', type: 'page', url: '/tariffs', title: 'Юридические лица', titleKy: 'Юридикалык жактар', role: 'item' },
     { id: '21', type: 'page', url: '/tariffs', title: 'Тарифы для пенсионеров', titleKy: 'Пенсионерлер үчүн тарифтер', role: 'item' },
 
-    { id: '22', type: 'page', url: '/complaints', title: 'Подать Жалобу', titleKy: 'Арыз берүү' },
+    { id: '22', type: 'page', url: '/complaints', title: 'Подать обращение', titleKy: 'Кайрылуу жөнөтүү' },
     { id: '23', type: 'page', url: '/complaints', title: 'Жалоба', titleKy: 'Арыз' },
+    { id: '93', type: 'page', url: '/complaints', title: 'Предложение', titleKy: 'Сунуш' },
+    { id: '94', type: 'page', url: '/complaints', title: 'Благодарность', titleKy: 'Ыраазычылык' },
 
     { id: '24', type: 'page', url: '/contacts', title: 'Контакты', titleKy: 'Байланыштар' },
     { id: '25', type: 'page', url: '/contacts', title: 'Телефон', titleKy: 'Телефон' },

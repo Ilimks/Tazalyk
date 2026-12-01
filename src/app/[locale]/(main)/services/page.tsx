@@ -1,11 +1,14 @@
+import { getCleaningMap } from "@/entities/cleaning-map";
 import { BreadcrumbsWidget } from "@/widgets/BreadcrumbsWidget";
 import { ServiceZonePage } from "@/widgets/Service/ui";
 
-export default function ServiceZone() {
+export default async function ServiceZone() {
+    const data = await getCleaningMap();
+
     return (
         <main>
             <BreadcrumbsWidget />
-            <ServiceZonePage />
+            <ServiceZonePage data={data} />
         </main>
     );
 }

@@ -37,6 +37,10 @@
   }
 }
 
+.empty {
+  color: var(--muted);
+}
+
 .selectError {
   border-color: var(--danger);
 

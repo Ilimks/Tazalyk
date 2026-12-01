@@ -1,3 +1,6 @@
+'use client';
+
+import { useId } from 'react';
 import styles from './FormSelect.module.scss';
 
 interface Option {
@@ -12,6 +15,8 @@ interface FormSelectProps {
     onChange: (e: React.ChangeEvent<HTMLSelectElement>) => void;
     options: Option[];
     required?: boolean;
+    placeholder?: string;
+    hint?: string;
     error?: string;
 }
 
@@ -22,27 +27,43 @@ export const FormSelect: React.FC<FormSelectProps> = ({
     onChange,
     options,
     required = false,
+    placeholder,
+    hint,
     error,
 }) => {
+    const id = useId();
+    const hintId = hint ? `${id}-hint` : undefined;
+    const errorId = error ? `${id}-error` : undefined;
+    const describedBy = [hintId, errorId].filter(Boolean).join(' ') || undefined;
+
     return (
         <div className={styles.formGroup}>
-            <label className={styles.label}>
+            <label className={styles.label} htmlFor={id}>
                 {label} {required && <span className={styles.required}>*</span>}
             </label>
             <select
+                id={id}
                 name={name}
                 value={value}
                 onChange={onChange}
                 required={required}
-                className={`${styles.select} ${error ? styles.selectError : ''}`}
+                aria-invalid={error ? true : undefined}
+                aria-describedby={describedBy}
+                className={`${styles.select} ${!value && placeholder ? styles.empty : ''} ${error ? styles.selectError : ''}`}
             >
+                {placeholder !== undefined && (
+                    <option value="" disabled={required}>
+                        {placeholder}
+                    </option>
+                )}
                 {options.map(option => (
                     <option key={option.value} value={option.value}>
                         {option.label}
                     </option>
                 ))}
             </select>
-            {error && <span className={styles.error}>{error}</span>}
+            {hint && <span id={hintId} className={styles.hint}>{hint}</span>}
+            {error && <span id={errorId} className={styles.error}>{error}</span>}
         </div>
     );
 };

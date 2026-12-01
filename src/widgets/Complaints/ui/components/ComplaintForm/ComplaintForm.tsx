@@ -23,34 +23,40 @@ interface Attachment {
 
 const MAX_ATTACHMENTS = 5;
 
+const APPEAL_TYPES = ['complaint', 'suggestion', 'gratitude', 'question', 'other'] as const;
+const COMPLAINT_TYPES = ['waste_issue', 'billing_error', 'service_quality', 'employee_complaint', 'other'] as const;
+const DISTRICTS = ['leninsky', 'oktyabrsky', 'pervomaisky', 'sverdlovsky'] as const;
+
+const EMPTY_FORM = {
+    full_name: '',
+    email: '',
+    phone: '',
+    appeal_type: '',
+    complaint_type: 'waste_issue',
+    district: '',
+    subject: '',
+    description: '',
+    incident_date: '',
+    incident_location: '',
+    attachments: [] as Attachment[],
+    consent: false,
+};
+
 export const ComplaintForm: React.FC = () => {
     const t = useTranslations("Complaints");
+    const tDistrict = useTranslations('Districts');
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isSuccess, setIsSuccess] = useState(false);
+    const [appealNumber, setAppealNumber] = useState<number | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [captchaToken, setCaptchaToken] = useState<string | null>(null);
     const captchaRef = useRef<ReCAPTCHA>(null);
 
-    const [formData, setFormData] = useState({
-        full_name: '',
-        email: '',
-        phone: '',
-        complaint_type: 'waste_issue',
-        subject: '',
-        description: '',
-        incident_date: '',
-        incident_location: '',
-        attachments: [] as Attachment[],
-        consent: false,
-    });
+    const [formData, setFormData] = useState(EMPTY_FORM);
 
-    const complaintTypes = [
-        { value: 'waste_issue', label: t('complaintTypes.waste_issue') },
-        { value: 'billing_error', label: t('complaintTypes.billing_error') },
-        { value: 'service_quality', label: t('complaintTypes.service_quality') },
-        { value: 'employee_complaint', label: t('complaintTypes.employee_complaint') },
-        { value: 'other', label: t('complaintTypes.other') },
-    ];
+    const appealTypes = APPEAL_TYPES.map((value) => ({ value, label: t(`appealTypes.${value}`) }));
+    const complaintTypes = COMPLAINT_TYPES.map((value) => ({ value, label: t(`complaintTypes.${value}`) }));
+    const districts = DISTRICTS.map((value) => ({ value, label: tDistrict(value) }));
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
         const { name, value, type } = e.target;
@@ -116,6 +122,12 @@ export const ComplaintForm: React.FC = () => {
         setIsSubmitting(true);
         setError(null);
         
+        if (!formData.appeal_type) {
+            setError(t('form.appealTypeRequired'));
+            setIsSubmitting(false);
+            return;
+        }
+
         if (!formData.consent) {
             setError(t('form.consentRequired'));
             setIsSubmitting(false);
@@ -136,7 +148,9 @@ export const ComplaintForm: React.FC = () => {
                     full_name: formData.full_name,
                     email: formData.email,
                     phone: formData.phone,
+                    appeal_type: formData.appeal_type,
                     complaint_type: formData.complaint_type,
+                    district: formData.district,
                     subject: formData.subject,
                     description: formData.description,
                     incident_date: formData.incident_date,
@@ -150,18 +164,8 @@ export const ComplaintForm: React.FC = () => {
             
             if (result.success) {
                 setIsSuccess(true);
-                setFormData({
-                    full_name: '',
-                    email: '',
-                    phone: '',
-                    complaint_type: 'waste_issue',
-                    subject: '',
-                    description: '',
-                    incident_date: '',
-                    incident_location: '',
-                    attachments: [],
-                    consent: false,
-                });
+                setAppealNumber(typeof result.number === 'number' ? result.number : null);
+                setFormData(EMPTY_FORM);
                 captchaRef.current?.reset();
                 setCaptchaToken(null);
             } else {
@@ -190,8 +194,9 @@ export const ComplaintForm: React.FC = () => {
                 <div className={styles.successIcon}>
                     <Check size={36} strokeWidth={3} aria-hidden />
                 </div>
-                <h3>{t('form.success')}</h3>
+                <h3>{appealNumber ? t('form.successNumber', { number: appealNumber }) : t('form.success')}</h3>
                 <p>{t('form.successMessage')}</p>
+                {appealNumber && <p>{t('form.successNumberHint')}</p>}
                 <button 
                     className={styles.newComplaintBtn} 
                     onClick={() => {
@@ -250,14 +255,26 @@ export const ComplaintForm: React.FC = () => {
                 <div className={styles.section}>
                     <h3>{t('form.complaintContent')}</h3>
                     
-                    <FormSelect
-                        label={t('form.complaintType')}
-                        name="complaint_type"
-                        value={formData.complaint_type}
-                        onChange={handleChange}
-                        options={complaintTypes}
-                        required
-                    />
+                    <div className={styles.row}>
+                        <FormSelect
+                            label={t('form.appealType')}
+                            name="appeal_type"
+                            value={formData.appeal_type}
+                            onChange={handleChange}
+                            options={appealTypes}
+                            placeholder={t('form.appealTypePlaceholder')}
+                            required
+                        />
+
+                        <FormSelect
+                            label={t('form.complaintType')}
+                            name="complaint_type"
+                            value={formData.complaint_type}
+                            onChange={handleChange}
+                            options={complaintTypes}
+                            required
+                        />
+                    </div>
     
                     <FormInput
                         label={t('form.subject')}
@@ -279,6 +296,15 @@ export const ComplaintForm: React.FC = () => {
                     />
     
                     <div className={styles.row}>
+                        <FormSelect
+                            label={t('form.district')}
+                            name="district"
+                            value={formData.district}
+                            onChange={handleChange}
+                            options={districts}
+                            placeholder={t('form.districtPlaceholder')}
+                        />
+
                         <FormInput
                             label={t('form.incidentDate')}
                             name="incident_date"
@@ -286,15 +312,15 @@ export const ComplaintForm: React.FC = () => {
                             value={formData.incident_date}
                             onChange={handleChange}
                         />
-                        
-                        <FormInput
-                            label={t('form.incidentLocation')}
-                            name="incident_location"
-                            value={formData.incident_location}
-                            onChange={handleChange}
-                            placeholder={t('form.incidentLocationPlaceholder')}
-                        />
                     </div>
+
+                    <FormInput
+                        label={t('form.incidentLocation')}
+                        name="incident_location"
+                        value={formData.incident_location}
+                        onChange={handleChange}
+                        placeholder={t('form.incidentLocationPlaceholder')}
+                    />
                 </div>
     
                 <div className={styles.section}>
