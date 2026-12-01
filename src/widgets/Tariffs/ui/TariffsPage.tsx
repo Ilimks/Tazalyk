@@ -1,6 +1,7 @@
 'use client'
 import { getAdditionalInfo, getChangesBlock, getContractBlock, getPopulationDocumentsBlock } from '../model/tariffsData';
 import { useTranslations } from 'next-intl';
+import { TARIFF_FORMS_VISIBLE } from '@/shared/config/site';
 import { PageHeader } from '@/shared/ui/PageHeader';
 import { InfoBox } from '@/shared/ui/InfoBox';
 import { TariffsSection } from './components/TariffsSection';
@@ -36,10 +37,9 @@ export const TariffsPage: React.FC = () => {
 
             <TariffsBlock block={getChangesBlock(t)} />
 
-            <TariffsBlock block={getPopulationDocumentsBlock(t)} />
-
-            <div className={styles.last}>
-                <TariffsForms />
+            <div className={styles.tail}>
+                <TariffsBlock block={getPopulationDocumentsBlock(t)} />
+                {TARIFF_FORMS_VISIBLE && <TariffsForms />}
             </div>
         </>
     )

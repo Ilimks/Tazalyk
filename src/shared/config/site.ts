@@ -25,6 +25,8 @@ export const ORGANIZATION = {
 
 export const COMPLAINTS_FORM_OPEN = false;
 
+export const TARIFF_FORMS_VISIBLE = false;
+
 export const COMPANY_FACTS = {
     years: 18,
     vehicles: 400,

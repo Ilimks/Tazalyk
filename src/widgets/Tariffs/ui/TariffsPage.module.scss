@@ -2,10 +2,10 @@
   margin-bottom: 40px;
 }
 
-.last {
+.tail {
   padding-bottom: var(--section);
 
-  > section {
+  > section:last-child {
     margin-bottom: 0;
   }
 }
