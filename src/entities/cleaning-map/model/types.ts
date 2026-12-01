@@ -19,6 +19,10 @@ export interface CleaningLine {
     status: CleaningStatus;
     note: string;
     note_ky: string;
+    schedule: string;
+    schedule_ky: string;
+    starts_on: string | null;
+    ends_on: string | null;
     points: MapPoint[];
     updated_at: string;
 }
