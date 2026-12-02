@@ -123,7 +123,13 @@ export const getPopulationDocumentsBlock = (t: Translate): TariffsBlockData => (
             id: 'reissue',
             title: t('TariffsDocsReissueTitle'),
             ordered: true,
-            items: [t('TariffsDocsReissue1'), t('TariffsDocsReissue2'), t('TariffsDocsReissue3'), t('TariffsDocsReissue4')],
+            items: [
+                t('TariffsDocsReissue1'),
+                t('TariffsDocsReissue2'),
+                t('TariffsDocsReissue3'),
+                t('TariffsDocsReissue4'),
+                t('TariffsDocsReissue5'),
+            ],
         },
         {
             id: 'benefits',
